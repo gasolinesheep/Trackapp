@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="20ft Jump" />
+  <meta name="theme-color" content="#090d16" />
+  <title>20'0" Long Jump Tracker · School Year 2026–27</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-card: #111827;
+      --bg-elevated: #1a2336;
+      --bg-input: #0d1320;
+      --border: #263248;
+      --border-gold: rgba(250, 204, 21, 0.35);
+      --gold: #facc15;
+      --gold-mid: #eab308;
+      --amber: #f59e0b;
+      --gold-soft: rgba(250, 204, 21, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    body.injury-active {
+      background-color: #131007;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 22, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-gold);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fde047 0%, #eab308 100%);
+      color: #090d16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(250, 204, 21, 0.3);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .pill-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border-gold);
+      background: var(--bg-elevated);
+      color: var(--gold);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn.peak-mode {
+      background: rgba(250, 204, 21, 0.2);
+      border-color: var(--gold);
+      color: #fef08a;
+    }
+
+    .pill-btn.valley-mode {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .pill-btn.injury-on {
+      background: var(--gold);
+      color: #090d16;
+      border-color: #fef08a;
+      font-weight: 800;
+    }
+
+    /* PR Progress Strip */
+    .pr-bar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .pr-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+    }
+
+    .pr-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pr-value {
+      font-weight: 800;
+      color: var(--gold);
+      font-size: 0.95rem;
+    }
+
+    .pr-remaining {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .phase-select {
+      background: var(--bg-elevated);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      max-width: 195px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b 0%, #facc15 65%, #fef08a 100%);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-gold {
+      border-color: var(--border-gold);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-gold {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+    }
+
+    .badge-emerald {
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-rose {
+      background: var(--rose-soft);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: #090d16;
+      border-color: #fef08a;
+      font-weight: 800;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.75rem;
+    }
+
+    /* Alert Box */
+    .alert-box {
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fef3c7;
+    }
+
+    .alert-box.danger {
+      border-color: rgba(244, 63, 94, 0.55);
+      background: rgba(244, 63, 94, 0.15);
+      color: #ffe4e6;
+    }
+
+    .alert-box.good {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #d1fae5;
+    }
+
+    /* Peaks & Valleys 7-Day Grid */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+    }
+
+    .day-cell {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 4px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      user-select: none;
+    }
+
+    .day-cell.peak {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: var(--gold);
+    }
+
+    .day-cell.valley {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .day-cell.rest {
+      background: var(--bg-input);
+      border-color: var(--border);
+      opacity: 0.85;
+    }
+
+    .day-name {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .day-icon {
+      font-size: 1.05rem;
+    }
+
+    .day-label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .rule-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+
+    .rule-list li {
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .rule-list li::before {
+      content: "•";
+      color: var(--gold);
+      font-weight: 900;
+      position: absolute;
+      left: 0;
+    }
+
+    /* Harada 3x3 & 9x9 Grid */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .hub-cell {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 8px;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .hub-cell.selected {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.16);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .hub-cell.center-goal {
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: #090d16;
+      border-color: #fef08a;
+      cursor: default;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .hub-cell-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .hub-cell-meta {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Full 9x9 Scroll Wrapper */
+    .mandala-scroll {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .mandala-9x9 {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(84px, 1fr));
+      gap: 4px;
+      min-width: 780px;
+    }
+
+    .m-cell {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px;
+      min-height: 62px;
+      font-size: 0.64rem;
+      line-height: 1.25;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .m-cell.sub-center {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: var(--border-gold);
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .m-cell.main-goal {
+      background: var(--gold);
+      color: #090d16;
+      font-weight: 900;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.72rem;
+    }
+
+    .m-cell.done {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    /* Habit Checklist */
+    .habit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .habit-item.checked {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .habit-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--gold);
+      background: transparent;
+      color: #090d16;
+      font-weight: 900;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      margin-top: 1px;
+    }
+
+    .habit-item.checked .habit-check {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #090d16;
+    }
+
+    .habit-text {
+      flex: 1;
+      font-size: 0.82rem;
+      color: #f1f5f9;
+    }
+
+    .habit-item.checked .habit-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .star-btn {
+      background: transparent;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+      color: var(--text-dim);
+      padding: 2px 4px;
+    }
+
+    .star-btn.starred {
+      color: var(--gold);
+    }
+
+    /* Forms & Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    /* Log History */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+
+    /* Timer */
+    .timer-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-clock {
+      font-size: 2.6rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+    }
+
+    .timer-drill-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .timer-drill-cue {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      max-width: 520px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(9, 13, 22, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-gold);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      border-radius: 11px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: #090d16;
+      font-weight: 800;
+    }
+
+    .nav-icon {
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(74px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #1e293b;
+      border: 1px solid var(--gold);
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--gold);
+      color: #090d16;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">Saved</div>
+
+  <!-- STICKY HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">
+              <span>20'0" Long Jump Tracker</span>
+              <span class="badge badge-gold">2026–27</span>
+            </div>
+            <div class="brand-sub">Dec 2026 – Jun 2027 &bull; Bouncy / Tight-Hip Blueprint</div>
+          </div>
+        </div>
+
+        <div class="pill-controls">
+          <button type="button" id="btn-today-wave" class="pill-btn peak-mode" onclick="toggleTodayWave()">⛰️ Peak Day</button>
+          <button type="button" id="btn-injury-toggle" class="pill-btn" onclick="toggleInjuryMode()">🩺 Injury Mode: OFF</button>
+          <span class="pill-btn" style="cursor:default;">🔥 <span id="streak-val">1</span>d</span>
+        </div>
+      </div>
+
+      <!-- PR & Phase Strip -->
+      <div class="pr-bar-card">
+        <div class="pr-meta">
+          <div class="pr-stats">
+            <span>Current PR: <span class="pr-value" id="pr-display">17' 6"</span> <span class="pr-remaining">(<span id="pr-inches-display">210</span>" / 240")</span></span>
+            <span class="badge badge-gold" id="inches-left-badge">30" to 20'0"</span>
+          </div>
+          <select id="phase-selector" class="phase-select" aria-label="Select Training Phase" onchange="changePhase(this.value)">
+            <option value="0">Dec 2026 · Phase 1: Mobility</option>
+            <option value="1">Jan 2027 · Phase 2: Acceleration</option>
+            <option value="2">Feb 2027 · Phase 3: Elastic Pop</option>
+            <option value="3">Mar 2027 · Phase 4: Full Runway</option>
+            <option value="4">Apr 2027 · Phase 5: Meet Sharp</option>
+            <option value="5">May–Jun 2027 · Phase 6: 20'0" Peak</option>
+          </select>
+        </div>
+        <div class="progress-track">
+          <div id="pr-progress-fill" class="progress-fill" style="width: 87.5%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+    <!-- Quick Injury Banner when active -->
+    <div id="global-injury-banner" class="alert-box" style="display:none;">
+      <strong>🩺 Injury Management Mode Active:</strong> Sprinting &amp; max plyos are paused. Switch to the <strong>15m Mobility</strong> tab for your targeted rehab protocol and pain check-in.
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: PEAKS & VALLEYS (FOSTER CNS UNDULATION)            -->
+    <!-- ========================================================= -->
+    <section id="panel-wave" class="tab-panel active">
+      <div class="card card-gold">
+        <div class="card-title">
+          <span>Peaks &amp; Valleys · CNS Wave Planner</span>
+          <span id="wave-status-badge" class="badge badge-emerald">✓ Clean Undulation</span>
+        </div>
+        <p class="card-desc">
+          Tap each day below to cycle <strong>⛰️ Peak</strong> (high CNS speed/jump), <strong>🌿 Valley</strong> (mobility/recovery), or <strong>💤 Rest</strong>. High peaks + deep valleys prevent the toxic "Grey Zone."
+        </p>
+
+        <div id="wave-alert-container"></div>
+
+        <!-- Mon - Sun Planner -->
+        <div id="week-grid" class="week-grid"></div>
+
+        <!-- Vanilla SVG CNS Wave Chart -->
+        <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-top: 8px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); margin-bottom:4px; font-weight:700;">
+            <span>CNS OUTPUT &amp; TENDON RECOVERY CURVE</span>
+            <span style="color:var(--gold);">Peaks = 95–100% &bull; Valleys = Deep Reset</span>
+          </div>
+          <svg id="cns-svg" viewBox="0 0 350 84" width="100%" height="84" style="display:block; overflow:visible;"></svg>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card card-gold">
+          <div class="card-title">
+            <span>⛰️ Peak Day Rules</span>
+            <span class="badge badge-gold">CNS Output</span>
+          </div>
+          <p class="card-desc">High intensity, low total volume, full neural recovery.</p>
+          <ul class="rule-list">
+            <li><strong>95–100% Speed &amp; Pop:</strong> 20m–30m sprints, 4–6 stride pop-ups, full-approach jumps, or crisp bounds.</li>
+            <li><strong>2–3 Min Full Rest:</strong> Never turn explosive plyos or runway reps into tired cardio.</li>
+            <li><strong>Cap Contacts (40–60):</strong> Stop the exact rep your ground contact slows down or tightness spikes.</li>
+            <li><strong>Heavy Posterior Armor:</strong> RDLs, split squats, and heavy calf raises go on Peak days—never the day before.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🌿 Valley Day Rules</span>
+            <span class="badge badge-emerald">Tendon Recharge</span>
+          </div>
+          <p class="card-desc">Keep valleys genuinely easy so tight hips &amp; hamstrings rebound.</p>
+          <ul class="rule-list">
+            <li><strong>Zero Sprinting or Max Jumps:</strong> Avoid 75–85% "Grey Zone" medium-hard running that drains bounce.</li>
+            <li><strong>15-Min Mobility Reset:</strong> 90/90 hip switches, couch stretch, knee-to-wall ankle rocks, and pigeon pose.</li>
+            <li><strong>Tendon &amp; Foot Care:</strong> Barefoot short-foot holds, tibialis wall raises, hydration + electrolytes.</li>
+            <li><strong>8+ Hours Sleep:</strong> Nervous system snap and collagen repair happen in deep sleep.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: SHOHEI OHTANI 9x9 GRID (HARADA MANDALA)            -->
+    <!-- ========================================================= -->
+    <section id="panel-grid" class="tab-panel">
+      <div class="card card-gold">
+        <div class="card-title">
+          <span>Shohei Ohtani 9×9 Harada Grid</span>
+          <span class="badge badge-gold" id="grid-progress-badge">0 / 64 Done</span>
+        </div>
+        <p class="card-desc">
+          8 pillars × 8 out-of-practice habits tailored for a bouncy, tight-hipped jumper chasing <strong>20'0"</strong>. Star up to <strong>5 Sunday Audit</strong> priorities.
+        </p>
+
+        <div class="filter-row">
+          <div class="segmented">
+            <button type="button" id="view-hub-btn" class="seg-btn active" onclick="setGridView('hub')">3×3 Hub</button>
+            <button type="button" id="view-full-btn" class="seg-btn" onclick="setGridView('full')">Full 9×9</button>
+          </div>
+
+          <div class="segmented">
+            <button type="button" id="filter-all-btn" class="seg-btn active" onclick="setHabitFilter('all')">All 64</button>
+            <button type="button" id="filter-peak-btn" class="seg-btn" onclick="setHabitFilter('peak')">⛰️ Peak</button>
+            <button type="button" id="filter-valley-btn" class="seg-btn" onclick="setHabitFilter('valley')">🌿 Valley</button>
+          </div>
+        </div>
+
+        <!-- 3x3 Hub View -->
+        <div id="hub-view-container">
+          <div id="hub-grid" class="hub-grid"></div>
+        </div>
+
+        <!-- Full 9x9 Mandala View -->
+        <div id="full-view-container" style="display:none;" class="mandala-scroll">
+          <div id="mandala-9x9" class="mandala-9x9"></div>
+        </div>
+      </div>
+
+      <!-- Selected Pillar Drawer -->
+      <div class="card">
+        <div class="card-title">
+          <span id="drawer-pillar-title">1. Hip &amp; Ankle Mobility</span>
+          <span id="drawer-pillar-tag" class="badge badge-emerald">🌿 Valley Focus</span>
+        </div>
+        <p id="drawer-pillar-why" class="card-desc"></p>
+        <div id="drawer-habits-list" class="habit-list"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: SCHOOL YEAR ROADMAP (DEC 2026 - JUN 2027)          -->
+    <!-- ========================================================= -->
+    <section id="panel-roadmap" class="tab-panel">
+      <div class="card card-gold">
+        <div class="card-title">
+          <span>School Year Roadmap · Dec 2026 – Jun 2027</span>
+          <span class="badge badge-gold">6 Phases</span>
+        </div>
+        <p class="card-desc">
+          Six-month progression from unlocking tight hips/ankles to peaking for <strong>20'0" (240")</strong> by the end of the school year.
+        </p>
+        <div id="roadmap-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: JUMP LOG & PROGRESSION SVG CHART                   -->
+    <!-- ========================================================= -->
+    <section id="panel-log" class="tab-panel">
+      <div class="card card-gold">
+        <div class="card-title">
+          <span>Log Jump &amp; Approach Session</span>
+          <span class="badge badge-gold">Auto-Updates PR</span>
+        </div>
+        <p class="card-desc">Record jumps, approach strides, start marks, CNS day type, and hip/hamstring tightness (1–10).</p>
+
+        <form id="jump-form" onsubmit="handleLogSubmit(event)">
+          <div class="form-grid">
+            <div class="field">
+              <label for="log-date">Date</label>
+              <input type="date" id="log-date" required />
+            </div>
+            <div class="field">
+              <label for="log-feet">Feet</label>
+              <input type="number" id="log-feet" min="10" max="26" value="18" required />
+            </div>
+            <div class="field">
+              <label for="log-inches">Inches</label>
+              <input type="number" id="log-inches" min="0" max="11" step="0.5" value="2" required />
+            </div>
+            <div class="field">
+              <label for="log-strides">Approach Strides</label>
+              <input type="number" id="log-strides" min="4" max="20" value="12" />
+            </div>
+            <div class="field">
+              <label for="log-mark">Start Mark (ft/in)</label>
+              <input type="text" id="log-mark" placeholder="e.g. 74' 6&quot;" value="72' 0&quot;" />
+            </div>
+            <div class="field">
+              <label for="log-daytype">CNS Day Type</label>
+              <select id="log-daytype">
+                <option value="peak">⛰️ Peak Day</option>
+                <option value="valley">🌿 Valley Day</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="log-tightness">Tightness (1=Loose, 10=Locked)</label>
+              <input type="number" id="log-tightness" min="1" max="10" value="4" required />
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label for="log-note">Takeoff / Landing Cue Note</label>
+              <input type="text" id="log-note" placeholder="e.g. Flat penultimate step, held heels up" />
+            </div>
+          </div>
+
+          <div style="margin-top: 12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Save Jump Session</button>
+            <button type="button" class="btn" onclick="quickSetBaselinePR()">Set Manual PR</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Vanilla SVG Progression Chart -->
+      <div class="card">
+        <div class="card-title">
+          <span>Distance Progression Toward 20'0"</span>
+          <span class="badge badge-emerald">Target: 240"</span>
+        </div>
+        <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 10px;">
+          <svg id="pr-svg-chart" viewBox="0 0 360 145" width="100%" height="145" style="display:block;"></svg>
+        </div>
+      </div>
+
+      <!-- Logged Sessions -->
+      <div class="card">
+        <div class="card-title">
+          <span>Session History</span>
+          <span class="badge badge-gold" id="log-count-badge">0 Sessions</span>
+        </div>
+        <div id="log-history-list" class="log-list"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: 15M MOBILITY TIMER & INJURY MANAGEMENT MODE        -->
+    <!-- ========================================================= -->
+    <section id="panel-mobility" class="tab-panel">
+      <!-- Injury Management Panel -->
+      <div class="card card-gold">
+        <div class="card-title">
+          <span>🩺 Injury Management Mode</span>
+          <button type="button" id="panel-injury-btn" class="btn btn-sm btn-primary" onclick="toggleInjuryMode()">Activate Injury Mode</button>
+        </div>
+        <p class="card-desc">
+          Tight athletes pull hamstrings when eccentric braking spikes. If something feels sharp or locked up, switch on Injury Mode to swap in a 15-minute rehab flow and enforce Yellow/Red-Light guardrails.
+        </p>
+
+        <div class="form-grid" style="margin-bottom: 12px;">
+          <div class="field">
+            <label for="injury-area">Target Area</label>
+            <select id="injury-area" onchange="updateInjuryArea(this.value)">
+              <option value="hamstring">Hamstring Tightness / Pull</option>
+              <option value="hip">Hip Flexor / Groin Pinch</option>
+              <option value="ankle">Ankle / Achilles / Shin</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="injury-pain">Discomfort Check-In (0–10)</label>
+            <input type="number" id="injury-pain" min="0" max="10" value="3" onchange="updateInjuryPain(this.value)" />
+          </div>
+        </div>
+
+        <div id="injury-guidance-box" class="alert-box"></div>
+      </div>
+
+      <!-- 15-Minute Guided Mobility / Rehab Timer -->
+      <div class="card">
+        <div class="card-title">
+          <span id="timer-mode-title">15-Min Tight-Jumper Mobility Routine</span>
+          <span class="badge badge-gold" id="timer-step-badge">Step 1 / 10</span>
+        </div>
+        <p class="card-desc">Completing all 10 steps automatically checks off your daily Pillar 1 mobility habits.</p>
+
+        <div class="timer-box">
+          <div class="timer-clock" id="timer-clock">01:30</div>
+          <div class="timer-drill-name" id="timer-drill-name">1. 90/90 Hip Switches (Left/Right)</div>
+          <div class="timer-drill-cue" id="timer-drill-cue">Sit tall, hands behind hips if needed, rotate both knees smoothly side to side without forcing pain.</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+            <button type="button" id="timer-play-btn" class="btn btn-primary" onclick="toggleTimer()">Start Timer</button>
+            <button type="button" class="btn" onclick="nextTimerStep()">Next Step</button>
+            <button type="button" class="btn" onclick="resetTimer()">Reset 15:00</button>
+          </div>
+        </div>
+
+        <div id="timer-steps-list" class="habit-list" style="margin-top: 12px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <div class="nav-inner">
+      <button type="button" class="nav-btn active" data-tab="wave" onclick="switchTab('wave')">
+        <span class="nav-icon">⛰️</span>
+        <span>Peaks/Valleys</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="grid" onclick="switchTab('grid')">
+        <span class="nav-icon">🎯</span>
+        <span>9×9 Grid</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="roadmap" onclick="switchTab('roadmap')">
+        <span class="nav-icon">📅</span>
+        <span>Roadmap</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="log" onclick="switchTab('log')">
+        <span class="nav-icon">📏</span>
+        <span>Jump Log</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="mobility" onclick="switchTab('mobility')">
+        <span class="nav-icon">⏱️</span>
+        <span>15m Mobility</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER DATA: 8 PILLARS x 8 HABITS (64 OUT-OF-PRACTICE HABITS)
+    // =========================================================================
+    const PILLARS = [
+      {
+        id: 'p1',
+        num: 1,
+        shortTitle: 'Hip & Ankle Mobility',
+        fullTitle: '1. Hip & Ankle Mobility',
+        dayFocus: 'valley',
+        tag: '🌿 Valley Priority · Fix Tightness',
+        why: 'Tight hip flexors and stiff ankles cap your stride length and force forward trunk lean at takeoff.',
+        habits: [
+          { id: 'p1_h1', type: 'valley', text: '90/90 Hip Switches: 2×8 slow transitions daily for hip rotation' },
+          { id: 'p1_h2', type: 'valley', text: 'Couch Stretch (Hip Flexors): 60s per leg nightly for clean trail-leg extension' },
+          { id: 'p1_h3', type: 'valley', text: 'Knee-to-Wall Ankle Rocks: 2×12 per ankle daily so shin loads smoothly' },
+          { id: 'p1_h4', type: 'peak', text: 'Active Hamstring Elephant Walks: 2×15 reps before running (no cold holds)' },
+          { id: 'p1_h5', type: 'valley', text: 'Pigeon / Glute Stretch: 45s per side post-workout to release piriformis' },
+          { id: 'p1_h6', type: 'valley', text: 'Thoracic Spine Openers: 10 reps/side so upper-body rotation stays loose' },
+          { id: 'p1_h7', type: 'valley', text: 'Plantar Fascia Ball Rollout: 2 min on lacrosse/tennis ball before training' },
+          { id: 'p1_h8', type: 'peak', text: 'Dynamic A-Skip & High-Knee Marches: Tall posture and active hip extension' }
+        ]
+      },
+      {
+        id: 'p2',
+        num: 2,
+        shortTitle: 'Runway Speed',
+        fullTitle: '2. Runway Speed & Rhythm',
+        dayFocus: 'peak',
+        tag: '⛰️ Peak Priority · Horizontal Speed',
+        why: 'Bounce alone cannot carry you 20 feet—horizontal runway speed creates 70%+ of jump distance.',
+        habits: [
+          { id: 'p2_h1', type: 'peak', text: 'Consistent 12-to-14-Stride Mark: Measure exact step count & log distance' },
+          { id: 'p2_h2', type: 'peak', text: '20m–30m Acceleration Sprints: 4–5 reps at 95%+ effort with 3 min rest' },
+          { id: 'p2_h3', type: 'peak', text: 'Wicket / Mini-Hurdle Rhythm Runs: Strike directly under center of mass' },
+          { id: 'p2_h4', type: 'peak', text: 'Patient Drive Phase: Stay low/patient first 4–6 steps before rising tall' },
+          { id: 'p2_h5', type: 'peak', text: 'Cheek-to-Hip Arm Drive: Aggressive pocket swings without crossing chest' },
+          { id: 'p2_h6', type: 'peak', text: 'No Board-Looking Rule: Lock eyes on distant focal point past the pit' },
+          { id: 'p2_h7', type: 'peak', text: 'Submaximal Runway Dress Rehearsals: 4–5 smooth mark checks without jumping' },
+          { id: 'p2_h8', type: 'peak', text: 'Wind & Surface Adjustments: Shift start mark 6–12 inches for headwinds' }
+        ]
+      },
+      {
+        id: 'p3',
+        num: 3,
+        shortTitle: 'Penultimate & Pop',
+        fullTitle: '3. Penultimate & Takeoff',
+        dayFocus: 'peak',
+        tag: '⛰️ Peak Priority · Bounce to Flight',
+        why: 'Because you are naturally bouncy, your biggest risk is braking at the board instead of punching upward.',
+        habits: [
+          { id: 'p3_h1', type: 'peak', text: 'Flat-Footed Penultimate Step: Lower hips slightly on 2nd-to-last step' },
+          { id: 'p3_h2', type: 'peak', text: 'Quick-Off-the-Ground Takeoff: Punch the track flat—never sink on heel' },
+          { id: 'p3_h3', type: 'peak', text: 'Free-Knee Punch: Drive lead thigh violently to parallel at takeoff' },
+          { id: 'p3_h4', type: 'peak', text: 'Block-Arm Check: Swing opposite arm up and stop hard at eye level' },
+          { id: 'p3_h5', type: 'peak', text: '4-to-6-Stride Pop-Ups: Short-approach jumps focusing on height & posture' },
+          { id: 'p3_h6', type: 'peak', text: 'Single-Leg Rim/Backboard Touches: Sharpen single-leg takeoff timing' },
+          { id: 'p3_h7', type: 'peak', text: 'Zero Steering in Last 3 Steps: Trust your mark and accelerate through board' },
+          { id: 'p3_h8', type: 'peak', text: '20°–22° Takeoff Angle: Launch out-and-up rather than straight vertical' }
+        ]
+      },
+      {
+        id: 'p4',
+        num: 4,
+        shortTitle: 'Elastic Plyos',
+        fullTitle: '4. Elastic Stiffness & Plyos',
+        dayFocus: 'peak',
+        tag: '⛰️ Peak Governor · Short Ground Contact',
+        why: 'Governs Peak Days: Keep ground contacts razor-short and stop immediately if bounce fades into the Grey Zone.',
+        habits: [
+          { id: 'p4_h1', type: 'peak', text: 'Ankle Pogo Hops: 3×15 rapid bounces with stiff ankles & minimal knee bend' },
+          { id: 'p4_h2', type: 'peak', text: 'Alternate-Leg Bounds (30m): 3–4 reps pushing horizontally with snappy contacts' },
+          { id: 'p4_h3', type: 'peak', text: 'Single-Leg Speed Hops: 2×20m per leg for unilateral takeoff stiffness' },
+          { id: 'p4_h4', type: 'peak', text: 'Standing Broad Jump to Vertical Rebound: Horizontal-to-vertical transfer' },
+          { id: 'p4_h5', type: 'peak', text: 'Low-Box Depth Drops (12–18"): Step off and rebound instantly—speed over height' },
+          { id: 'p4_h6', type: 'peak', text: 'Jump Rope Rhythm Skips: 3–5 min warm-up for foot/ankle elasticity' },
+          { id: 'p4_h7', type: 'peak', text: 'Cap Total Plyo Contacts: Stay at 40–60 crisp contacts per Peak session' },
+          { id: 'p4_h8', type: 'peak', text: 'Full 2–3 Min Rest Between Max Sets: Never turn explosive plyos into cardio' }
+        ]
+      },
+      {
+        id: 'p5',
+        num: 5,
+        shortTitle: 'Posterior Armor',
+        fullTitle: '5. Posterior Chain & Foot Armor',
+        dayFocus: 'peak',
+        tag: '⛰️ Peak Lift · Bulletproof Tight Fibers',
+        why: 'Tight athletes pull hamstrings when eccentric braking spikes—strengthen long-length tendons.',
+        habits: [
+          { id: 'p5_h1', type: 'peak', text: 'Romanian Deadlifts (RDLs): 3×6–8 controlled reps loading hamstrings at length' },
+          { id: 'p5_h2', type: 'peak', text: 'Nordic Hamstring Lowers / Slider Curls: 3×4–5 slow eccentrics' },
+          { id: 'p5_h3', type: 'peak', text: 'Bulgarian Split Squats: 3×6/leg for single-leg drive + hip-flexor stretch' },
+          { id: 'p5_h4', type: 'peak', text: 'Heavy Single-Leg Calf Raises: 3×10–12 (straight & bent knee) for Achilles' },
+          { id: 'p5_h5', type: 'valley', text: 'Tibialis Wall Raises: 2×15–20 to prevent shin splints from runway pounding' },
+          { id: 'p5_h6', type: 'valley', text: 'Copenhagen Adductor Planks: 2×20s/side for pelvic stability at takeoff' },
+          { id: 'p5_h7', type: 'valley', text: 'Hanging Leg Raises / Ab Wheel: 3×8–10 to prevent anterior pelvic tilt strain' },
+          { id: 'p5_h8', type: 'valley', text: 'Barefoot Towel Scrunches & Short-Foot Holds: Build arch stiffness' }
+        ]
+      },
+      {
+        id: 'p6',
+        num: 6,
+        shortTitle: 'Flight & Landing',
+        fullTitle: '6. Flight & Sand Landing',
+        dayFocus: 'peak',
+        tag: '⛰️ Peak Skill · Steal 6–12 Free Inches',
+        why: 'Dropping heels early or sitting back in the sand easily leaks 8–14 inches on every jump.',
+        habits: [
+          { id: 'p6_h1', type: 'peak', text: 'Hang-Style Air Posture: Chest tall, arms sweeping back/overhead' },
+          { id: 'p6_h2', type: 'peak', text: 'Delay Leg Extension: Hold knees up until the final split second before sand' },
+          { id: 'p6_h3', type: 'peak', text: 'Heels-First Reach: Extend both heels out front without leaning torso back' },
+          { id: 'p6_h4', type: 'peak', text: 'Scoop & Hip-Slide Landing: Pull hips into heel marks or kick sideways' },
+          { id: 'p6_h5', type: 'peak', text: 'Hands Forward on Impact: Throw arms forward/down so butt never drops' },
+          { id: 'p6_h6', type: 'peak', text: 'Standing Pit-Landing Drills: Rep heel-strike-and-hip-shoot into sand/grass' },
+          { id: 'p6_h7', type: 'valley', text: 'Core-to-Toe Snap Crunches: Train mid-air pike motion lifting feet' },
+          { id: 'p6_h8', type: 'peak', text: 'Video Check Heel-to-Hip Mark: Verify rear end is not costing 6+ inches' }
+        ]
+      },
+      {
+        id: 'p7',
+        num: 7,
+        shortTitle: 'Recovery & Tendons',
+        fullTitle: '7. Recovery & Tendon Care',
+        dayFocus: 'valley',
+        tag: '🌿 Valley Governor · Deep CNS Reset',
+        why: 'Governs Valley Days: Deep valleys let tendons supercompensate so your next Peak Day hits maximum bounce.',
+        habits: [
+          { id: 'p7_h1', type: 'peak', text: '15-Minute Progressive Warm-Up: Jog, skip, swings, and 3 build-ups' },
+          { id: 'p7_h2', type: 'valley', text: '48-Hour Peak-to-Peak Rule: Separate every Peak Day with a true Valley Day' },
+          { id: 'p7_h3', type: 'valley', text: '8+ Hours of Sleep: Deep sleep restores CNS snap and tendon collagen' },
+          { id: 'p7_h4', type: 'valley', text: 'Hydration + Electrolytes: Dehydrated tight muscle fibers cramp & tear faster' },
+          { id: 'p7_h5', type: 'valley', text: 'Protein + Carbs Within 60 Min Post-Workout: Fuel tissue repair' },
+          { id: 'p7_h6', type: 'valley', text: 'Heat Before, Mobility After: Warm tight muscles pre-session; stretch at night' },
+          { id: 'p7_h7', type: 'valley', text: '3–4 Day Pre-Meet Taper: Cut volume 50% before big jumps for peak spring' },
+          { id: 'p7_h8', type: 'valley', text: 'Yellow-Light Rule: Shut down sprinting immediately if hamstring/Achilles is sharp' }
+        ]
+      },
+      {
+        id: 'p8',
+        num: 8,
+        shortTitle: 'Mind & Video Audit',
+        fullTitle: '8. Mind & Video Execution',
+        dayFocus: 'all',
+        tag: '⚡ All Days · Grinder Discipline',
+        why: 'Solo grinders win by filming reps, trusting simple cues, and keeping Peak days pure.',
+        habits: [
+          { id: 'p8_h1', type: 'peak', text: 'Film Side-View Runway & Takeoff: Check penultimate step in slow motion' },
+          { id: 'p8_h2', type: 'all', text: 'Log Every Session & Day Type: Track Peak vs. Valley waves, marks & PRs' },
+          { id: 'p8_h3', type: 'peak', text: '3-Word Takeoff Cue: Lock in "Tall, Quick, Punch" instead of overthinking' },
+          { id: 'p8_h4', type: 'valley', text: '5-Min Daily Visualization: Rehearse hitting exact mark at speed past 20 feet' },
+          { id: 'p8_h5', type: 'peak', text: 'Measure Under Test Rules: Measure honestly from board edge to nearest mark' },
+          { id: 'p8_h6', type: 'peak', text: 'Stay Loose at Top Speed: Relaxed jaw and shoulders—tension slows sprinting' },
+          { id: 'p8_h7', type: 'peak', text: 'Commit to One Primary Takeoff Leg: Rep your strongest takeoff leg' },
+          { id: 'p8_h8', type: 'valley', text: 'Sunday Wave & Grid Audit: Check for Grey Zone creep & star weekly priorities' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. SCHOOL YEAR ROADMAP (DEC 2026 - JUN 2027)
+    // =========================================================================
+    const ROADMAP_PHASES = [
+      {
+        month: 'December 2026',
+        title: 'Phase 1: Mobility Reset & CNS Wave Foundation',
+        milestone: 'Pain-free ankle dorsiflexion & hip extension + clean Peak/Valley rhythm',
+        summary: 'Unlock tight hip flexors and ankles while establishing 2–3 crisp Peak days separated by deep Valley mobility days.',
+        checkpoints: [
+          { id: 'rm_1_1', text: 'Complete 15-min hip & ankle mobility routine 5x/week on Valley evenings' },
+          { id: 'rm_1_2', text: 'Build baseline RDL, split squat, and single-leg calf strength (2 Peak days/wk)' },
+          { id: 'rm_1_3', text: 'Keep runway strides at 80–85% rhythm with 48h Valley recovery between hard days' }
+        ]
+      },
+      {
+        month: 'January 2027',
+        title: 'Phase 2: Acceleration & Eccentric Hamstring Armor',
+        milestone: 'Consistent 10–12 stride mark & zero Grey Zone fatigue',
+        summary: 'Push high-quality 20m–30m accelerations on Peak Days with full 3-minute rests, paired with true Valley recovery.',
+        checkpoints: [
+          { id: 'rm_2_1', text: 'Run 20m–30m accelerations at 95%+ effort on Peak Days with 3-min full rest' },
+          { id: 'rm_2_2', text: 'Progress eccentric Nordic lowers / slider curls to bulletproof tight hamstrings' },
+          { id: 'rm_2_3', text: 'Measure and hit a repeatable 10-to-12-stride approach mark without looking down' }
+        ]
+      },
+      {
+        month: 'February 2027',
+        title: 'Phase 3: Elastic Stiffness & Penultimate Pop',
+        milestone: 'Zero braking on penultimate step; snappy reactive takeoff',
+        summary: 'Channel vertical bounce into horizontal flight on Peak Days while Pillar 7 Valley Days keep tendons fresh.',
+        checkpoints: [
+          { id: 'rm_3_1', text: 'Execute 4–6 stride pop-ups focusing on flat penultimate step and free-knee punch' },
+          { id: 'rm_3_2', text: 'Cap Peak Day plyo contacts at 40–60 crisp contacts (bounds, pogos, low drops)' },
+          { id: 'rm_3_3', text: 'Maintain nightly couch stretch & ankle rocks so stiffness never creeps back' }
+        ]
+      },
+      {
+        month: 'March 2027',
+        title: 'Phase 4: Full-Approach Speed & Sand Landings',
+        milestone: 'Clean board hits at 95%+ runway speed',
+        summary: 'Connect full 14–16 stride approach velocity to hang-style flight and scoop landings without stacking back-to-back Peak days.',
+        checkpoints: [
+          { id: 'rm_4_1', text: 'Calibrate full 14-to-16-stride runway mark and film side-view takeoff posture' },
+          { id: 'rm_4_2', text: 'Drill delayed heel extension + hip-shoot sand landings to gain 6–12 free inches' },
+          { id: 'rm_4_3', text: 'Enforce strict 48-hour Valley spacing between hard jump/meet days' }
+        ]
+      },
+      {
+        month: 'April 2027',
+        title: 'Phase 5: Speed-to-Board Conversion & Meet Sharpness',
+        milestone: 'Consistent 19\'0"+ jumps in meets & test sessions',
+        summary: 'High peaks, deep valleys: drop accessory lifting volume so Peak Day meet runways feel effortless and fast.',
+        checkpoints: [
+          { id: 'rm_5_1', text: 'Run 3–4 full-speed runway dress rehearsals per week adjusted for wind' },
+          { id: 'rm_5_2', text: 'Trim lifting to low-volume explosive maintenance (3–4 reps/set) on Peak days' },
+          { id: 'rm_5_3', text: 'Run Sunday Video & Wave Audits to eliminate Grey Zone creeping' }
+        ]
+      },
+      {
+        month: 'May – June 2027',
+        title: 'Phase 6: Deep Valleys, Sharp Peaks & 20-Foot PR',
+        milestone: '20\' 0" (240") Long Jump PR before end of school year',
+        summary: 'Deepen Valley recovery and slash non-meet volume by 50–60% so your nervous system detonates on PR/championship Peak days.',
+        checkpoints: [
+          { id: 'rm_6_1', text: 'Cut out-of-practice plyo & lift volume by 50–60% in final 2–3 weeks' },
+          { id: 'rm_6_2', text: 'Use 48-hour Valley reset before PR attempts (sleep 8+ hrs, light mobility only)' },
+          { id: 'rm_6_3', text: 'Trust mark, lock in "Tall, Quick, Punch" cue, and clear 20\'0"+!' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. 15-MINUTE MOBILITY & REHAB DRILLS (900 SECONDS TOTAL)
+    // =========================================================================
+    const MOBILITY_DRILLS = [
+      { name: '1. 90/90 Hip Switches (Left/Right)', duration: 90, cue: 'Sit tall, rotate both knees smoothly side to side to unlock internal/external hip rotation.' },
+      { name: '2. Couch Stretch — Left Hip Flexor', duration: 90, cue: 'Back shin up against wall/couch, squeeze left glute, keep ribs down—no lower-back arch.' },
+      { name: '3. Couch Stretch — Right Hip Flexor', duration: 90, cue: 'Squeeze right glute and breathe slowly so trail-leg extension opens up.' },
+      { name: '4. Knee-to-Wall Ankle Rocks — Left', duration: 90, cue: 'Keep left heel glued flat to the floor and drive knee straight over 2nd/3rd toe.' },
+      { name: '5. Knee-to-Wall Ankle Rocks — Right', duration: 90, cue: 'Build dorsiflexion range so your shin loads smoothly without heel collapse at takeoff.' },
+      { name: '6. Active Hamstring Elephant Walks', duration: 90, cue: 'Hands on shins/blocks, pedal one straight knee at a time—never yank cold tight fibers.' },
+      { name: '7. Pigeon / Glute Stretch — Left', duration: 90, cue: 'Hips square, hinge forward gently for 90s to release deep piriformis tension.' },
+      { name: '8. Pigeon / Glute Stretch — Right', duration: 90, cue: 'Slow nasal exhales to down-regulate nervous system tone on Valley evenings.' },
+      { name: '9. Thoracic Open-Book Rotations', duration: 90, cue: 'Side-lying knees stacked at 90°, sweep top arm open while keeping knees pinned.' },
+      { name: '10. Plantar Ball Roll & Short-Foot Holds', duration: 90, cue: 'Roll arch on a ball for 60s, then practice lifting arch without curling toes for 30s.' }
+    ];
+
+    const REHAB_DRILLS = [
+      { name: '1. Supine Diaphragmatic Breathing', duration: 90, cue: 'Legs elevated on chair/bench, slow 4s inhale / 6s exhale to calm protective muscle guarding.' },
+      { name: '2. Gentle Pelvic Tilts & Glute Bridges', duration: 90, cue: 'Pain-free double-leg bridge holds (5s up) to wake up glutes without overloading tendons.' },
+      { name: '3. Isometric Heel Dig Hold (100° Knee)', duration: 90, cue: 'Dig heels gently into floor at 30–40% effort for 15s holds to soothe hamstring/calf tendons.' },
+      { name: '4. Isometric Heel Dig Hold (140° Knee)', duration: 90, cue: 'Slightly straighter knee angle, zero sharp pain—stay under 3/10 discomfort.' },
+      { name: '5. Supported 90/90 Hip Rotations', duration: 90, cue: 'Hands behind torso for support, move strictly inside pain-free range.' },
+      { name: '6. Gentle Half-Kneeling Hip Shift', duration: 90, cue: 'Small pain-free forward weight shift with glute squeeze—no aggressive end-range cranking.' },
+      { name: '7. Pain-Free Ankle Alphabet & Circles', duration: 90, cue: 'Trace slow letters with big toe to flush swelling and restore smooth ankle glide.' },
+      { name: '8. Seated Bent-Knee Soleus Isometric', duration: 90, cue: 'Press ball of foot into floor while seated (3×20s) to nourish Achilles & soleus.' },
+      { name: '9. Wall Tibialis & Arch Awakening', duration: 90, cue: 'Light toe lifts and barefoot short-foot holds to restore lower-leg stability.' },
+      { name: '10. Nervous System Down-Regulation', duration: 90, cue: 'Lie flat, check discomfort score (must be ≤3/10), hydrate, and prioritize 8+ hrs sleep.' }
+    ];
+
+    // =========================================================================
+    // 4. STATE MANAGEMENT (SAFE LOCALSTORAGE WITH MEMORY FALLBACK)
+    // =========================================================================
+    const STORAGE_KEY = 'zev_long_jump_v3_standalone';
+
+    const DEFAULT_STATE = {
+      prInches: 210, // 17' 6"
+      selectedPhase: 0,
+      selectedPillar: 0,
+      gridView: 'hub',
+      habitFilter: 'all',
+      todayWave: 'peak',
+      weekPlan: ['peak', 'valley', 'peak', 'valley', 'peak', 'valley', 'rest'],
+      injuryMode: {
+        active: false,
+        area: 'hamstring',
+        pain: 3
+      },
+      checkedHabits: {},
+      starredHabits: {
+        p1_h2: true,
+        p3_h1: true,
+        p4_h7: true,
+        p7_h2: true,
+        p8_h3: true
+      },
+      roadmapChecked: {},
+      logs: [
+        {
+          id: 'seed_1',
+          date: '2026-12-12',
+          feet: 17,
+          inches: 6,
+          totalInches: 210,
+          strides: 10,
+          mark: '64\' 0"',
+          dayType: 'peak',
+          tightness: 6,
+          note: 'Baseline out-of-practice jump; hips tight, bouncy takeoff'
+        }
+      ],
+      streak: 1
+    };
+
+    function loadState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          injuryMode: {
+            ...DEFAULT_STATE.injuryMode,
+            ...(parsed.injuryMode || {})
+          }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota / private mode restrictions gracefully
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2100);
+    }
+
+    function formatFeetInches(totalInches) {
+      const ft = Math.floor(totalInches / 12);
+      const inch = Math.round((totalInches % 12) * 10) / 10;
+      return `${ft}' ${inch}"`;
+    }
+
+    // =========================================================================
+    // 5. HEADER, PR BAR, WAVE TOGGLE & INJURY MODE
+    // =========================================================================
+    function renderHeader() {
+      document.getElementById('pr-display').textContent = formatFeetInches(state.prInches);
+      document.getElementById('pr-inches-display').textContent = state.prInches;
+      const remaining = Math.max(0, 240 - state.prInches);
+      document.getElementById('inches-left-badge').textContent =
+        remaining === 0 ? '🎯 20\'0" ACHIEVED!' : `${remaining}" to 20'0"`;
+
+      const pct = Math.min(100, Math.max(10, ((state.prInches - 168) / (240 - 168)) * 100));
+      document.getElementById('pr-progress-fill').style.width = `${pct}%`;
+
+      document.getElementById('phase-selector').value = String(state.selectedPhase);
+      document.getElementById('streak-val').textContent = state.streak;
+
+      // Today Wave button
+      const waveBtn = document.getElementById('btn-today-wave');
+      if (state.todayWave === 'peak') {
+        waveBtn.className = 'pill-btn peak-mode';
+        waveBtn.textContent = '⛰️ Peak Day';
+      } else {
+        waveBtn.className = 'pill-btn valley-mode';
+        waveBtn.textContent = '🌿 Valley Day';
+      }
+
+      // Injury Mode UI
+      const injBtn = document.getElementById('btn-injury-toggle');
+      const panelInjBtn = document.getElementById('panel-injury-btn');
+      const globalBanner = document.getElementById('global-injury-banner');
+
+      if (state.injuryMode.active) {
+        document.body.classList.add('injury-active');
+        injBtn.className = 'pill-btn injury-on';
+        injBtn.textContent = '🩺 Injury Mode: ON';
+        panelInjBtn.textContent = 'Deactivate Injury Mode';
+        globalBanner.style.display = 'block';
+      } else {
+        document.body.classList.remove('injury-active');
+        injBtn.className = 'pill-btn';
+        injBtn.textContent = '🩺 Injury Mode: OFF';
+        panelInjBtn.textContent = 'Activate Injury Mode';
+        globalBanner.style.display = 'none';
+      }
+    }
+
+    function toggleTodayWave() {
+      state.todayWave = state.todayWave === 'peak' ? 'valley' : 'peak';
+      saveState();
+      renderHeader();
+      showToast(state.todayWave === 'peak' ? 'Switched to ⛰️ Peak Day' : 'Switched to 🌿 Valley Day');
+    }
+
+    function changePhase(idx) {
+      state.selectedPhase = Number(idx);
+      saveState();
+      showToast(`Active Phase: ${ROADMAP_PHASES[state.selectedPhase].month}`);
+    }
+
+    function toggleInjuryMode() {
+      state.injuryMode.active = !state.injuryMode.active;
+      saveState();
+      renderHeader();
+      renderInjuryPanel();
+      resetTimer();
+      showToast(state.injuryMode.active ? '🩺 Injury Management Mode ON' : 'Injury Mode OFF · Full Training');
+    }
+
+    // =========================================================================
+    // 6. TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tabKey) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+      const panel = document.getElementById(`panel-${tabKey}`);
+      const btn = document.querySelector(`.nav-btn[data-tab="${tabKey}"]`);
+      if (panel) panel.classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    // =========================================================================
+    // 7. PEAKS & VALLEYS (CNS UNDULATION) RENDERER
+    // =========================================================================
+    const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    function cycleWeekDay(index) {
+      const order = ['peak', 'valley', 'rest'];
+      const cur = state.weekPlan[index];
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      state.weekPlan[index] = next;
+      saveState();
+      renderPeaksValleys();
+    }
+
+    function renderPeaksValleys() {
+      const grid = document.getElementById('week-grid');
+      const alertBox = document.getElementById('wave-alert-container');
+      const badge = document.getElementById('wave-status-badge');
+
+      // Check for back-to-back Peak days or too many Peak days (>4)
+      let backToBack = false;
+      let peakCount = 0;
+      for (let i = 0; i < 7; i++) {
+        if (state.weekPlan[i] === 'peak') {
+          peakCount++;
+          if (i > 0 && state.weekPlan[i - 1] === 'peak') backToBack = true;
+        }
+      }
+
+      if (backToBack || peakCount > 4) {
+        badge.className = 'badge badge-rose';
+        badge.textContent = '⚠️ Grey Zone Risk';
+        alertBox.innerHTML = `
+          <div class="alert-box danger" style="margin-bottom:10px;">
+            <strong>⚠️ Back-to-Back Peak / Grey Zone Alert:</strong> Stacking consecutive Peak days or exceeding 4 Peak days/week flattens your neural peaks, dulls your 34" bounce, and spikes hamstring pull risk on tight hips. Insert a <strong>🌿 Valley</strong> or <strong>💤 Rest</strong> day between Peaks!
+          </div>
+        `;
+      } else {
+        badge.className = 'badge badge-emerald';
+        badge.textContent = '✓ Sharp Undulation';
+        alertBox.innerHTML = `
+          <div class="alert-box good" style="margin-bottom:10px;">
+            <strong>✓ Optimal Foster Wave (${peakCount} Peaks):</strong> Every high-output Peak day is separated by a Valley or Rest day so tendons and CNS rebound at full elasticity.
+          </div>
+        `;
+      }
+
+      grid.innerHTML = state.weekPlan.map((type, idx) => {
+        const icon = type === 'peak' ? '⛰️' : type === 'valley' ? '🌿' : '💤';
+        const label = type === 'peak' ? 'Peak' : type === 'valley' ? 'Valley' : 'Rest';
+        return `
+          <div class="day-cell ${type}" onclick="cycleWeekDay(${idx})">
+            <span class="day-name">${DAY_NAMES[idx]}</span>
+            <span class="day-icon">${icon}</span>
+            <span class="day-label">${label}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Draw Vanilla SVG CNS Wave
+      const svg = document.getElementById('cns-svg');
+      const pts = state.weekPlan.map((type, idx) => {
+        const x = 25 + idx * 50;
+        const y = type === 'peak' ? 16 : type === 'valley' ? 54 : 70;
+        return { x, y, type };
+      });
+
+      const polylinePoints = pts.map(p => `${p.x},${p.y}`).join(' ');
+      const circles = pts.map(p => {
+        const fill = p.type === 'peak' ? '#facc15' : p.type === 'valley' ? '#10b981' : '#64748b';
+        return `<circle cx="${p.x}" cy="${p.y}" r="5" fill="${fill}" stroke="#090d16" stroke-width="2" />`;
+      }).join('');
+
+      svg.innerHTML = `
+        <line x1="15" y1="42" x2="335" y2="42" stroke="#f59e0b" stroke-opacity="0.28" stroke-dasharray="4 4" stroke-width="1" />
+        <text x="335" y="38" text-anchor="end" fill="#f59e0b" font-size="8" font-weight="700">GREY ZONE</text>
+        <polyline fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />
+        ${circles}
+      `;
+    }
+
+    // =========================================================================
+    // 8. SHOHEI OHTANI 9x9 HARADA GRID RENDERER
+    // =========================================================================
+    function setGridView(view) {
+      state.gridView = view;
+      saveState();
+      document.getElementById('view-hub-btn').className = view === 'hub' ? 'seg-btn active' : 'seg-btn';
+      document.getElementById('view-full-btn').className = view === 'full' ? 'seg-btn active' : 'seg-btn';
+      document.getElementById('hub-view-container').style.display = view === 'hub' ? 'block' : 'none';
+      document.getElementById('full-view-container').style.display = view === 'full' ? 'block' : 'none';
+    }
+
+    function setHabitFilter(filter) {
+      state.habitFilter = filter;
+      saveState();
+      document.getElementById('filter-all-btn').className = filter === 'all' ? 'seg-btn active' : 'seg-btn';
+      document.getElementById('filter-peak-btn').className = filter === 'peak' ? 'seg-btn active' : 'seg-btn';
+      document.getElementById('filter-valley-btn').className = filter === 'valley' ? 'seg-btn active' : 'seg-btn';
+      renderHaradaGrid();
+    }
+
+    function selectPillar(idx) {
+      state.selectedPillar = idx;
+      saveState();
+      renderHaradaGrid();
+    }
+
+    function toggleHabitCheck(habitId) {
+      state.checkedHabits[habitId] = !state.checkedHabits[habitId];
+      saveState();
+      renderHaradaGrid();
+    }
+
+    function toggleHabitStar(habitId) {
+      const currentlyStarred = !!state.starredHabits[habitId];
+      if (!currentlyStarred) {
+        const count = Object.values(state.starredHabits).filter(Boolean).length;
+        if (count >= 5) {
+          showToast('Max 5 Sunday Audit stars—unstar one first');
+          return;
+        }
+      }
+      state.starredHabits[habitId] = !currentlyStarred;
+      saveState();
+      renderHaradaGrid();
+      showToast(state.starredHabits[habitId] ? '⭐ Added to Sunday Audit' : 'Removed star');
+    }
+
+    function renderHaradaGrid() {
+      // Total completed count
+      let totalDone = 0;
+      PILLARS.forEach(p => p.habits.forEach(h => {
+        if (state.checkedHabits[h.id]) totalDone++;
+      }));
+      document.getElementById('grid-progress-badge').textContent = `${totalDone} / 64 Done`;
+
+      // 3x3 Hub Layout (Pillars 0..3, Center Goal, Pillars 4..7)
+      const hubOrder = [0, 1, 2, 3, 'GOAL', 4, 5, 6, 7];
+      const hubEl = document.getElementById('hub-grid');
+      hubEl.innerHTML = hubOrder.map(slot => {
+        if (slot === 'GOAL') {
+          return `
+            <div class="hub-cell center-goal">
+              <div style="font-size:0.65rem; font-weight:800; text-transform:uppercase;">Target PR</div>
+              <div style="font-size:1.15rem; font-weight:900;">20' 0"</div>
+              <div style="font-size:0.65rem; font-weight:700;">Jun 2027</div>
+            </div>
+          `;
+        }
+        const p = PILLARS[slot];
+        const doneInPillar = p.habits.filter(h => state.checkedHabits[h.id]).length;
+        const selectedClass = state.selectedPillar === slot ? 'selected' : '';
+        return `
+          <button type="button" class="hub-cell ${selectedClass}" onclick="selectPillar(${slot})">
+            <div class="hub-cell-title">${p.num}. ${p.shortTitle}</div>
+            <div class="hub-cell-meta">${doneInPillar}/8 done</div>
+          </button>
+        `;
+      }).join('');
+
+      // Full 9x9 Mandala (3x3 blocks of 3x3 cells)
+      const fullEl = document.getElementById('mandala-9x9');
+      const blockOrder = [0, 1, 2, 3, 'CENTER', 4, 5, 6, 7];
+      const habitSlotOrder = [0, 1, 2, 3, 'SUB', 4, 5, 6, 7];
+      let cellsHtml = '';
+
+      for (let row = 0; row < 9; row++) {
+        for (let col = 0; col < 9; col++) {
+          const bRow = Math.floor(row / 3);
+          const bCol = Math.floor(col / 3);
+          const blockIdx = bRow * 3 + bCol;
+          const blockType = blockOrder[blockIdx];
+
+          const sRow = row % 3;
+          const sCol = col % 3;
+          const subIdx = sRow * 3 + sCol;
+          const subType = habitSlotOrder[subIdx];
+
+          if (blockType === 'CENTER') {
+            if (subType === 'SUB') {
+              cellsHtml += `<div class="m-cell main-goal">🎯 20'0"<br>LONG JUMP</div>`;
+            } else {
+              const p = PILLARS[subType];
+              cellsHtml += `<div class="m-cell sub-center" onclick="selectPillar(${subType})">${p.num}. ${p.shortTitle}</div>`;
+            }
+          } else {
+            const p = PILLARS[blockType];
+            if (subType === 'SUB') {
+              cellsHtml += `<div class="m-cell sub-center" onclick="selectPillar(${blockType})">${p.num}. ${p.shortTitle}</div>`;
+            } else {
+              const h = p.habits[subType];
+              const isDone = !!state.checkedHabits[h.id];
+              const shortLabel = h.text.split(':')[0];
+              cellsHtml += `
+                <div class="m-cell ${isDone ? 'done' : ''}" onclick="toggleHabitCheck('${h.id}')">
+                  <span>${shortLabel}</span>
+                  <span style="font-weight:800; color:${isDone ? '#6ee7b7' : '#94a3b8'};">${isDone ? '✓ Done' : h.type === 'peak' ? '⛰️' : '🌿'}</span>
+                </div>
+              `;
+            }
+          }
+        }
+      }
+      fullEl.innerHTML = cellsHtml;
+
+      // Render Selected Pillar Drawer
+      const activePillar = PILLARS[state.selectedPillar];
+      document.getElementById('drawer-pillar-title').textContent = activePillar.fullTitle;
+      document.getElementById('drawer-pillar-tag').textContent = activePillar.tag;
+      document.getElementById('drawer-pillar-why').textContent = activePillar.why;
+
+      const filteredHabits = activePillar.habits.filter(h => {
+        if (state.habitFilter === 'all') return true;
+        return h.type === state.habitFilter || h.type === 'all';
+      });
+
+      document.getElementById('drawer-habits-list').innerHTML = filteredHabits.map(h => {
+        const checked = !!state.checkedHabits[h.id];
+        const starred = !!state.starredHabits[h.id];
+        const dayTag = h.type === 'peak' ? '⛰️' : h.type === 'valley' ? '🌿' : '⚡';
+        return `
+          <div class="habit-item ${checked ? 'checked' : ''}">
+            <button type="button" class="habit-check" onclick="toggleHabitCheck('${h.id}')" aria-label="Toggle habit">
+              ${checked ? '✓' : ''}
+            </button>
+            <div class="habit-text">${dayTag} ${h.text}</div>
+            <button type="button" class="star-btn ${starred ? 'starred' : ''}" onclick="toggleHabitStar('${h.id}')" aria-label="Star Sunday priority">
+              ${starred ? '★' : '☆'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. SCHOOL YEAR ROADMAP RENDERER
+    // =========================================================================
+    function toggleRoadmapCheck(cpId) {
+      state.roadmapChecked[cpId] = !state.roadmapChecked[cpId];
+      saveState();
+      renderRoadmap();
+    }
+
+    function renderRoadmap() {
+      const container = document.getElementById('roadmap-list');
+      container.innerHTML = ROADMAP_PHASES.map((ph, idx) => {
+        const isCurrent = state.selectedPhase === idx;
+        const checksHtml = ph.checkpoints.map(cp => {
+          const done = !!state.roadmapChecked[cp.id];
+          return `
+            <div class="habit-item ${done ? 'checked' : ''}">
+              <button type="button" class="habit-check" onclick="toggleRoadmapCheck('${cp.id}')">${done ? '✓' : ''}</button>
+              <div class="habit-text">${cp.text}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div style="background:var(--bg-elevated); border:1px solid ${isCurrent ? 'var(--gold)' : 'var(--border)'}; border-radius:14px; padding:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <strong style="color:#fff; font-size:0.95rem;">${ph.title}</strong>
+              <span class="badge badge-gold">${ph.month}</span>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">${ph.summary}</p>
+            <div style="font-size:0.75rem; font-weight:700; color:var(--gold); margin-bottom:10px;">🎯 Milestone: ${ph.milestone}</div>
+            <div class="habit-list">${checksHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 10. JUMP LOG & VANILLA SVG PROGRESSION CHART
+    // =========================================================================
+    function handleLogSubmit(e) {
+      e.preventDefault();
+      const date = document.getElementById('log-date').value;
+      const feet = Number(document.getElementById('log-feet').value);
+      const inches = Number(document.getElementById('log-inches').value);
+      const strides = Number(document.getElementById('log-strides').value) || 12;
+      const mark = document.getElementById('log-mark').value.trim() || '—';
+      const dayType = document.getElementById('log-daytype').value;
+      const tightness = Number(document.getElementById('log-tightness').value) || 5;
+      const note = document.getElementById('log-note').value.trim();
+
+      const totalInches = Math.round((feet * 12 + inches) * 10) / 10;
+      const entry = {
+        id: 'log_' + Date.now(),
+        date,
+        feet,
+        inches,
+        totalInches,
+        strides,
+        mark,
+        dayType,
+        tightness,
+        note
+      };
+
+      state.logs.unshift(entry);
+      if (totalInches > state.prInches) {
+        state.prInches = totalInches;
+        showToast(`🔥 NEW PR LOGGED: ${formatFeetInches(totalInches)}!`);
+      } else {
+        showToast(`Logged ${formatFeetInches(totalInches)} session`);
+      }
+
+      if (tightness >= 8) {
+        showToast('⚠️ High tightness (8+/10): Take a Valley mobility day next!');
+      }
+
+      saveState();
+      renderHeader();
+      renderJumpLog();
+    }
+
+    function quickSetBaselinePR() {
+      const feet = Number(document.getElementById('log-feet').value);
+      const inches = Number(document.getElementById('log-inches').value);
+      const total = Math.round((feet * 12 + inches) * 10) / 10;
+      if (total >= 120 && total <= 312) {
+        state.prInches = total;
+        saveState();
+        renderHeader();
+        renderJumpLog();
+        showToast(`Updated Current PR to ${formatFeetInches(total)}`);
+      }
+    }
+
+    function deleteJumpLog(id) {
+      state.logs = state.logs.filter(item => item.id !== id);
+      saveState();
+      renderJumpLog();
+      showToast('Session removed');
+    }
+
+    function renderJumpLog() {
+      document.getElementById('log-count-badge').textContent = `${state.logs.length} Sessions`;
+
+      const listEl = document.getElementById('log-history-list');
+      if (state.logs.length === 0) {
+        listEl.innerHTML = `<div style="font-size:0.82rem; color:var(--text-muted);">No jumps logged yet. Record your first mark above!</div>`;
+      } else {
+        listEl.innerHTML = state.logs.map(item => {
+          const dayBadge = item.dayType === 'peak' ? '⛰️ Peak' : '🌿 Valley';
+          return `
+            <div class="log-row">
+              <div>
+                <div style="font-weight:800; color:var(--gold); font-size:0.92rem;">
+                  ${formatFeetInches(item.totalInches)}
+                  <span style="color:var(--text-muted); font-weight:600; font-size:0.75rem;">&bull; ${item.date} &bull; ${dayBadge}</span>
+                </div>
+                <div style="font-size:0.75rem; color:#cbd5e1; margin-top:2px;">
+                  ${item.strides} strides (Mark: ${item.mark}) &bull; Tightness: ${item.tightness}/10
+                  ${item.note ? `<br><span style="color:var(--text-muted);">${item.note}</span>` : ''}
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm" onclick="deleteJumpLog('${item.id}')" aria-label="Delete log">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Draw Vanilla SVG Progression Chart
+      const svg = document.getElementById('pr-svg-chart');
+      const ordered = [...state.logs].reverse();
+      const minIn = 192; // 16'0"
+      const maxIn = 246; // 20'6"
+      const toY = (val) => {
+        const clamped = Math.min(maxIn, Math.max(minIn, val));
+        return 125 - ((clamped - minIn) / (maxIn - minIn)) * 105;
+      };
+
+      const goalY = toY(240);
+      let pointsHtml = '';
+      let polyStr = '';
+
+      if (ordered.length === 1) {
+        const x = 180;
+        const y = toY(ordered[0].totalInches);
+        pointsHtml = `<circle cx="${x}" cy="${y}" r="5" fill="#facc15" stroke="#090d16" stroke-width="2" />
+                      <text x="${x}" y="${y - 9}" text-anchor="middle" fill="#fef08a" font-size="9" font-weight="800">${formatFeetInches(ordered[0].totalInches)}</text>`;
+      } else if (ordered.length > 1) {
+        const pts = ordered.map((d, i) => {
+          const x = 34 + (i / (ordered.length - 1)) * 296;
+          const y = toY(d.totalInches);
+          return { x, y, label: formatFeetInches(d.totalInches) };
+        });
+        polyStr = pts.map(p => `${p.x},${p.y}`).join(' ');
+        pointsHtml = pts.map(p => `
+          <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#facc15" stroke="#090d16" stroke-width="2" />
+          <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" fill="#fef08a" font-size="8" font-weight="700">${p.label}</text>
+        `).join('');
+      }
+
+      svg.innerHTML = `
+        <line x1="28" y1="${goalY}" x2="345" y2="${goalY}" stroke="#10b981" stroke-dasharray="5 4" stroke-width="1.5" />
+        <text x="345" y="${goalY - 4}" text-anchor="end" fill="#6ee7b7" font-size="8.5" font-weight="800">20' 0" GOAL (240")</text>
+        <line x1="28" y1="125" x2="345" y2="125" stroke="#263248" stroke-width="1" />
+        <text x="24" y="128" text-anchor="end" fill="#64748b" font-size="8">16'</text>
+        <text x="24" y="${toY(216) + 3}" text-anchor="end" fill="#64748b" font-size="8">18'</text>
+        <text x="24" y="${goalY + 3}" text-anchor="end" fill="#6ee7b7" font-size="8">20'</text>
+        ${polyStr ? `<polyline fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyStr}" />` : ''}
+        ${pointsHtml}
+      `;
+    }
+
+    // =========================================================================
+    // 11. 15-MINUTE MOBILITY TIMER & INJURY MANAGEMENT PANEL
+    // =========================================================================
+    let timerStep = 0;
+    let timerSeconds = 90;
+    let timerRunning = false;
+    let timerInterval = null;
+
+    function getActiveDrills() {
+      return state.injuryMode.active ? REHAB_DRILLS : MOBILITY_DRILLS;
+    }
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateInjuryArea(area) {
+      state.injuryMode.area = area;
+      saveState();
+      renderInjuryPanel();
+    }
+
+    function updateInjuryPain(val) {
+      state.injuryMode.pain = Number(val);
+      saveState();
+      renderInjuryPanel();
+    }
+
+    function renderInjuryPanel() {
+      document.getElementById('injury-area').value = state.injuryMode.area;
+      document.getElementById('injury-pain').value = state.injuryMode.pain;
+
+      const pain = state.injuryMode.pain;
+      const area = state.injuryMode.area;
+      const box = document.getElementById('injury-guidance-box');
+
+      const areaTips = {
+        hamstring: 'Avoid aggressive toe-touch stretching, max sprints, and hard braking steps. Stick to gentle glute bridges, pain-free heel-dig isometrics, and warm walks.',
+        hip: 'Pause high-knee bounds and deep couch stretches if pinching in the front of the hip. Use supported 90/90 rotations and gentle glute squeezes.',
+        ankle: 'Stop pogo hops, depth drops, and runway takeoffs. Focus on pain-free ankle circles, seated bent-knee soleus holds, and arch stability.'
+      };
+
+      if (pain >= 6) {
+        box.className = 'alert-box danger';
+        box.innerHTML = `<strong>🚨 Red Light (${pain}/10 Discomfort):</strong> Full rest from jumping and sprinting today. Tell your coach/athletic trainer if sharp pain or swelling persists. ${areaTips[area]}`;
+      } else if (pain >= 3) {
+        box.className = 'alert-box';
+        box.innerHTML = `<strong>⚠️ Yellow Light (${pain}/10 Discomfort):</strong> Swap today to a 🌿 Valley Rehab Day. ${areaTips[area]}`;
+      } else {
+        box.className = 'alert-box good';
+        box.innerHTML = `<strong>✓ Green Light (${pain}/10 Discomfort):</strong> Tissue feels calm. Keep daily 15-min mobility active and respect 48-hour Valley spacing between Peak days.`;
+      }
+    }
+
+    function renderTimer() {
+      const drills = getActiveDrills();
+      const cur = drills[timerStep];
+
+      document.getElementById('timer-mode-title').textContent = state.injuryMode.active
+        ? '15-Min Gentle Injury Rehab Routine'
+        : '15-Min Tight-Jumper Mobility Routine';
+      document.getElementById('timer-step-badge').textContent = `Step ${timerStep + 1} / ${drills.length}`;
+      document.getElementById('timer-clock').textContent = formatClock(timerSeconds);
+      document.getElementById('timer-drill-name').textContent = cur.name;
+      document.getElementById('timer-drill-cue').textContent = cur.cue;
+      document.getElementById('timer-play-btn').textContent = timerRunning ? 'Pause' : 'Start Timer';
+
+      document.getElementById('timer-steps-list').innerHTML = drills.map((d, idx) => {
+        const isCurrent = idx === timerStep;
+        const isDone = idx < timerStep;
+        return `
+          <div class="habit-item ${isDone ? 'checked' : ''}" style="${isCurrent ? 'border-color:var(--gold);' : ''}; cursor:pointer;" onclick="jumpTimerStep(${idx})">
+            <div class="habit-check">${isDone ? '✓' : idx + 1}</div>
+            <div class="habit-text">${d.name.replace(/^\d+\.\s*/, '')}</div>
+            <span style="font-size:0.74rem; color:var(--gold); font-weight:700;">${formatClock(d.duration)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleTimer() {
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        renderTimer();
+        return;
+      }
+
+      timerRunning = true;
+      renderTimer();
+
+      timerInterval = setInterval(() => {
+        const drills = getActiveDrills();
+        if (timerSeconds > 1) {
+          timerSeconds--;
+          renderTimer();
+        } else if (timerStep < drills.length - 1) {
+          timerStep++;
+          timerSeconds = drills[timerStep].duration;
+          showToast(`Next: ${drills[timerStep].name}`);
+          renderTimer();
+        } else {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          timerSeconds = 0;
+          ['p1_h1', 'p1_h2', 'p1_h3', 'p1_h5', 'p1_h7'].forEach(id => {
+            state.checkedHabits[id] = true;
+          });
+          saveState();
+          renderHaradaGrid();
+          renderTimer();
+          showToast('🔥 15-Min Routine Complete! Mobility habits checked off!');
+        }
+      }, 1000);
+    }
+
+    function nextTimerStep() {
+      const drills = getActiveDrills();
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerStep = (timerStep + 1) % drills.length;
+      timerSeconds = drills[timerStep].duration;
+      renderTimer();
+    }
+
+    function jumpTimerStep(idx) {
+      const drills = getActiveDrills();
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerStep = idx;
+      timerSeconds = drills[idx].duration;
+      renderTimer();
+    }
+
+    function resetTimer() {
+      const drills = getActiveDrills();
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerStep = 0;
+      timerSeconds = drills[0].duration;
+      renderTimer();
+    }
+
+    // =========================================================================
+    // 12. INITIALIZE APP
+    // =========================================================================
+    (function init() {
+      const dateInput = document.getElementById('log-date');
+      if (dateInput) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+      }
+      setGridView(state.gridView);
+      setHabitFilter(state.habitFilter);
+      renderHeader();
+      renderPeaksValleys();
+      renderHaradaGrid();
+      renderRoadmap();
+      renderJumpLog();
+      renderInjuryPanel();
+      renderTimer();
+    })();
+  </script>
+</body>
+</html>
